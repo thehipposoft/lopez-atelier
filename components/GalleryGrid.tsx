@@ -1,16 +1,31 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { Lightbox, type LightboxImage } from "@/components/Lightbox";
 import { IMAGES_PER_COLLECTION } from "@/lib/constants";
 import type { Coleccion, GaleriaImagen } from "@/types/coleccion";
 
 const TRACK_SELECTOR = "[data-track]";
 const TRACK_SHIFT_PERCENT = -100;
 const SLIDE_DURATION_S = 0.7;
+// Medidas de respaldo si no llegó el original de WP
+const FALLBACK_IMAGE_SIZE = 1024;
+
+const toLightboxImage = (
+  image: GaleriaImagen,
+  collectionName: string
+): LightboxImage => ({
+  id: image.id,
+  src: image.original?.url ?? image.url,
+  width: image.original?.width ?? FALLBACK_IMAGE_SIZE,
+  height: image.original?.height ?? FALLBACK_IMAGE_SIZE,
+  alt: image.alt || collectionName,
+});
 
 const TILE_LAYOUT = [
   "aspect-4/5 sm:aspect-auto sm:flex-3",
@@ -25,7 +40,8 @@ type GalleryGridProps = {
 
 export const GalleryGrid = ({ colecciones }: GalleryGridProps) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  // null = lightbox cerrado
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const { contextSafe } = useGSAP({ scope: contentRef });
@@ -63,9 +79,9 @@ export const GalleryGrid = ({ colecciones }: GalleryGridProps) => {
     });
   });
 
-  const openLightbox = () => {
+  const openLightbox = (index: number) => {
     if (!isTransitioning) {
-      setIsLightboxOpen(true);
+      setLightboxIndex(index);
     }
   };
 
@@ -100,15 +116,17 @@ export const GalleryGrid = ({ colecciones }: GalleryGridProps) => {
 
         <ProgressSlider isLastActive={progressIndex === lastCollectionIndex} />
 
-        <GalleryLinks />
+        <GalleryLinks slug={colecciones[progressIndex].slug} />
       </div>
 
-      {isLightboxOpen && (
+      {lightboxIndex !== null && (
         <Lightbox
-          collectionName={activeCollection.titulo}
-          images={activeCollection.galeria.slice(0, IMAGES_PER_COLLECTION)}
-          isLastActive={activeIndex === lastCollectionIndex}
-          onClose={() => setIsLightboxOpen(false)}
+          images={activeCollection.galeria
+            .slice(0, IMAGES_PER_COLLECTION)
+            .map((image) => toLightboxImage(image, activeCollection.titulo))}
+          index={lightboxIndex}
+          onChange={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
         />
       )}
     </section>
@@ -122,7 +140,7 @@ const CollectionSlide = ({
 }: {
   coleccion: Coleccion;
   isNext: boolean;
-  onImageClick: () => void;
+  onImageClick: (index: number) => void;
 }) => (
   <div inert={isNext} className="w-full shrink-0">
     <span className="block text-xs font-medium uppercase tracking-[0.15em] text-neutral-900">
@@ -132,7 +150,6 @@ const CollectionSlide = ({
     <MosaicGrid
       images={coleccion.galeria.slice(0, IMAGES_PER_COLLECTION)}
       collectionName={coleccion.titulo}
-      interactive
       eager={isNext}
       onImageClick={onImageClick}
     />
@@ -142,15 +159,13 @@ const CollectionSlide = ({
 const MosaicGrid = ({
   images,
   collectionName,
-  interactive,
-  eager = false,
+  eager,
   onImageClick,
 }: {
   images: GaleriaImagen[];
   collectionName: string;
-  interactive: boolean;
-  eager?: boolean;
-  onImageClick?: () => void;
+  eager: boolean;
+  onImageClick: (index: number) => void;
 }) => {
   const firstColumn = images.slice(0, 2);
   const secondColumn = images.slice(2, 4);
@@ -163,9 +178,8 @@ const MosaicGrid = ({
             key={image.id}
             image={image}
             alt={image.alt || collectionName}
-            interactive={interactive}
             eager={eager}
-            onClick={onImageClick}
+            onClick={() => onImageClick(index)}
             className={TILE_LAYOUT[index]}
           />
         ))}
@@ -176,9 +190,8 @@ const MosaicGrid = ({
             key={image.id}
             image={image}
             alt={image.alt || collectionName}
-            interactive={interactive}
             eager={eager}
-            onClick={onImageClick}
+            onClick={() => onImageClick(index + 2)}
             className={TILE_LAYOUT[index + 2]}
           />
         ))}
@@ -190,48 +203,33 @@ const MosaicGrid = ({
 const ImageTile = ({
   image,
   alt,
-  interactive,
   eager,
   onClick,
   className,
 }: {
   image: GaleriaImagen;
   alt: string;
-  interactive: boolean;
   eager: boolean;
-  onClick?: () => void;
+  onClick: () => void;
   className: string;
-}) => {
-  const tileClassName = `group relative w-full overflow-hidden bg-neutral-200 ${
-    interactive ? "cursor-pointer" : ""
-  } ${className}`;
-
-  const content = (
-    <>
-      <Image
-        src={image.url}
-        alt={alt}
-        fill
-        loading={eager ? "eager" : undefined}
-        sizes="(min-width: 640px) 50vw, 100vw"
-        className={`object-cover transition-transform duration-300 ${
-          interactive ? "group-hover:scale-105" : ""
-        }`}
-      />
-      <ExpandIcon className="absolute right-3 top-3 size-4 text-white drop-shadow" />
-    </>
-  );
-
-  if (!interactive) {
-    return <div className={tileClassName}>{content}</div>;
-  }
-
-  return (
-    <button type="button" onClick={onClick} className={tileClassName}>
-      {content}
-    </button>
-  );
-};
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={`Ampliar imagen: ${alt}`}
+    className={`group relative w-full cursor-pointer overflow-hidden bg-neutral-200 ${className}`}
+  >
+    <Image
+      src={image.url}
+      alt={alt}
+      fill
+      loading={eager ? "eager" : undefined}
+      sizes="(min-width: 640px) 50vw, 100vw"
+      className="object-cover transition-transform duration-1500 ease-out group-hover:scale-105"
+    />
+    <ExpandIcon className="absolute right-3 top-3 size-4 text-white drop-shadow" />
+  </button>
+);
 
 const ProgressSlider = ({ isLastActive }: { isLastActive: boolean }) => (
   <div className="relative mt-8 h-px w-full bg-neutral-200">
@@ -243,60 +241,17 @@ const ProgressSlider = ({ isLastActive }: { isLastActive: boolean }) => (
   </div>
 );
 
-const GalleryLinks = () => (
+const LINK_CLASS_NAME =
+  "text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-300 hover:decoration-neutral-900";
+
+const GalleryLinks = ({ slug }: { slug: string }) => (
   <div className="flex items-center justify-between pt-6">
-    <a
-      href="#"
-      className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
-    >
+    <Link href={`/colecciones/${slug}`} className={LINK_CLASS_NAME}>
       Ver colección completa
-    </a>
-    <a
-      href="#"
-      className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
-    >
+    </Link>
+    <Link href="/colecciones" className={LINK_CLASS_NAME}>
       Ver todas
-    </a>
-  </div>
-);
-
-const Lightbox = ({
-  collectionName,
-  images,
-  isLastActive,
-  onClose,
-}: {
-  collectionName: string;
-  images: GaleriaImagen[];
-  isLastActive: boolean;
-  onClose: () => void;
-}) => (
-  <div className="fixed inset-0 z-60 overflow-y-auto bg-neutral-200 px-6 py-10 sm:px-10 lg:px-14">
-    <div className="mx-auto flex max-w-6xl flex-col">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-900">
-          {collectionName}
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar"
-          className="text-neutral-900 transition-transform duration-200 hover:-translate-x-1"
-        >
-          <ArrowIcon className="size-4 rotate-180" />
-        </button>
-      </div>
-
-      <MosaicGrid
-        images={images}
-        collectionName={collectionName}
-        interactive={false}
-      />
-
-      <ProgressSlider isLastActive={isLastActive} />
-
-      <GalleryLinks />
-    </div>
+    </Link>
   </div>
 );
 

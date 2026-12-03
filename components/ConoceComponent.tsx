@@ -15,15 +15,26 @@ const CATALOGO_LINK_HREF = "#";
 
 type ConoceSection = {
   imageSide: "left" | "right";
-  isPortrait?: boolean;
-  placeholderColor?: string;
+  image: string;
+  imageAlt: string;
+  // Solo el retrato de Diego lleva marco de fondo
+  isFramed?: boolean;
   paragraphs: string[];
 };
+
+// Marco de fondo + imagen interior (542×593, igual que conoce-2/3)
+const FRAME_SRC = "/assets/images/about/aboutbg.webp";
+const FRAME_WIDTH = 742;
+const FRAME_HEIGHT = 778;
+const INNER_IMAGE_WIDTH = 542;
+const INNER_IMAGE_HEIGHT = 593;
 
 const SECTIONS: ConoceSection[] = [
   {
     imageSide: "left",
-    isPortrait: true,
+    image: "/assets/images/about/diego-about.png",
+    imageAlt: "Diego López",
+    isFramed: true,
     paragraphs: [
       "Diseñar vestidos de novia es, para mí, un acto profundamente artesanal. Cada puntada, cada tela elegida, cada forma que toma un diseño, es parte de un lenguaje que viene a mí ancestralmente. Trabajo con técnicas que aprendí de manos expertas, con un respeto absoluto por los oficios que nos preceden y nos enseñan a mirar el detalle con otra profundidad.",
       "Pero también creo en el poder de la innovación. En este atelier no se trata de elegir entre lo tradicional o lo contemporáneo: acá las dos cosas conviven.",
@@ -32,7 +43,8 @@ const SECTIONS: ConoceSection[] = [
   },
   {
     imageSide: "right",
-    placeholderColor: "bg-rose-100",
+    image: "/assets/images/conoce-a-diego/conoce-2.webp",
+    imageAlt: "Manos ajustando el corsé de un vestido de novia",
     paragraphs: [
       "Cada diseño que creamos con mi equipo es exclusivo. No porque sea costoso o inalcanzable, sino porque está hecho para cada una de ustedes. Desde su esencia, desde su historia, desde su cuerpo.",
       "El lujo, para mí, es eso: lo que se hace con tiempo, con saber, con dedicación, con el alma. Lo que no se repite. Lo que respira humanidad.",
@@ -41,7 +53,8 @@ const SECTIONS: ConoceSection[] = [
   },
   {
     imageSide: "left",
-    placeholderColor: "bg-amber-100",
+    image: "/assets/images/conoce-a-diego/conoce-3.webp",
+    imageAlt: "Detalle textil de un vestido de López Atelier",
     paragraphs: [
       "Cada textil tiene su propio lenguaje. Algunos susurran suavidad, otros imponen presencia. Elegir la tela correcta no es solo una cuestión técnica, es también una decisión emocional.",
       "Porque las telas transmiten. Un mikado habla de estructura y elegancia. Un encaje evoca romanticismo y delicadeza. La pedrería expresa brillo, intención y carácter.",
@@ -108,32 +121,43 @@ export const ConoceComponent = () => {
             }`}
           >
             <div className="md:w-1/2">
-              {section.isPortrait ? (
+              {section.isFramed ? (
                 <div className="relative aspect-742/778 w-[78vw] max-w-[380px] sm:max-w-[420px]">
                   <Image
-                    src="/assets/images/about/aboutbg.webp"
+                    src={FRAME_SRC}
                     alt=""
-                    width={742}
-                    height={778}
+                    width={FRAME_WIDTH}
+                    height={FRAME_HEIGHT}
                     aria-hidden="true"
                     className="h-full w-full object-contain"
                   />
                   <Image
-                    src="/assets/images/about/diego-about.png"
-                    alt="Diego López"
-                    width={542}
-                    height={593}
+                    src={section.image}
+                    alt={section.imageAlt}
+                    width={INNER_IMAGE_WIDTH}
+                    height={INNER_IMAGE_HEIGHT}
                     className="image absolute left-[16%] top-[10%] w-[73%] object-cover"
                   />
                 </div>
               ) : (
-                <div
-                  className={`image aspect-4/5 w-full ${section.placeholderColor}`}
+                <Image
+                  src={section.image}
+                  alt={section.imageAlt}
+                  width={INNER_IMAGE_WIDTH}
+                  height={INNER_IMAGE_HEIGHT}
+                  sizes="(min-width: 768px) 460px, 100vw"
+                  className={`image h-auto w-full object-cover md:max-w-115 ${
+                    section.imageSide === "right" ? "md:ml-auto" : ""
+                  }`}
                 />
               )}
             </div>
 
-            <div className="flex flex-col justify-center gap-5 md:w-1/2">
+            <div
+              className={`flex flex-col gap-5 md:w-1/2 ${
+                section.isFramed ? "justify-center" : "md:max-w-sm md:pt-10"
+              } ${section.imageSide === "right" ? "md:mx-auto" : ""}`}
+            >
               {section.paragraphs.map((paragraph, paragraphIndex) => (
                 <p
                   key={paragraphIndex}

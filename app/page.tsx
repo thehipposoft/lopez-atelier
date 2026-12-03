@@ -3,18 +3,26 @@ import { GalleryGrid } from "@/components/GalleryGrid";
 import { SecondDressHome } from "@/components/SecondDressHome";
 import { AboutComponent } from "@/components/AboutComponent";
 import { ExperienciaHome } from "@/components/ExperienciaHome";
-import { getColecciones } from "@/lib/coleccion";
+import { PrensaHome } from "@/components/PrensaHome";
+import { getColeccionesBySlugs } from "@/lib/coleccion";
+import { HOME_COLECCION_SLUGS, IMAGES_PER_COLLECTION } from "@/lib/constants";
+import { getSecondDresses } from "@/lib/secondDress";
 
 export default async function Home() {
-  const colecciones = await getColecciones();
+  // Fetch en paralelo
+  const [colecciones, secondDresses] = await Promise.all([
+    getColeccionesBySlugs(HOME_COLECCION_SLUGS, IMAGES_PER_COLLECTION),
+    getSecondDresses(),
+  ]);
 
   return (
     <main>
       <Hero />
       <GalleryGrid colecciones={colecciones} />
-      <SecondDressHome />
+      <SecondDressHome secondDresses={secondDresses} />
       <ExperienciaHome />
       <AboutComponent />
+      <PrensaHome />
     </main>
   );
 }

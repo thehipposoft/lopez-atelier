@@ -1,5 +1,16 @@
+import Image from "next/image";
+
 export const ConoceHero = () => (
   <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-700">
+    <Image
+      src="/assets/images/conoce-a-diego/conoce-a-diego.webp"
+      alt=""
+      fill
+      priority
+      aria-hidden="true"
+      sizes="100vw"
+      className="object-cover"
+    />
     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/30 to-black/50" />
 
     <div className="relative flex flex-col items-center gap-6 px-6 text-center text-white">

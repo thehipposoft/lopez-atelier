@@ -6,15 +6,52 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { LANGUAGES, NAV_LINKS } from "@/lib/constants";
+import { LANGUAGES, LIGHT_HEADER_ROUTES, NAV_LINKS } from "@/lib/constants";
 
-const LOGO_SIZE = 80;
 const SCROLL_THRESHOLD_PX = 16;
 const MENU_TRANSITION_DURATION_S = 0.5;
 const MENU_TRANSITION_DISTANCE_PX = 16;
 
 const isActiveLink = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
+
+// Clases por variante; strings completos para que Tailwind los detecte
+const HEADER_THEMES = {
+  dark: {
+    logo: { src: "/assets/images/logo-white.png", width: 80, height: 80 },
+    logoWidth: { top: "w-20", scrolled: "w-13" },
+    text: "text-white",
+    menuBg: "bg-neutral-950",
+    scrolledBg: "bg-neutral-950/50 backdrop-blur-md",
+    linkActive: "text-white",
+    linkIdle: "text-white/90",
+    linkHover: "hover:text-white",
+    linkMuted: "text-white/60 hover:text-white",
+    underline: "after:bg-white",
+    bar: "bg-white",
+    border: "border-white/10",
+    dropdownBg: "bg-neutral-950",
+  },
+  light: {
+    logo: { src: "/assets/images/logo-black.svg", width: 79, height: 107 },
+    logoWidth: { top: "w-15", scrolled: "w-10" },
+    text: "text-neutral-900",
+    menuBg: "bg-white",
+    scrolledBg: "bg-white/70 backdrop-blur-md",
+    linkActive: "text-neutral-900",
+    linkIdle: "text-neutral-900/90",
+    linkHover: "hover:text-neutral-900",
+    linkMuted: "text-neutral-900/50 hover:text-neutral-900",
+    underline: "after:bg-neutral-900",
+    bar: "bg-neutral-900",
+    border: "border-neutral-900/10",
+    dropdownBg: "bg-white",
+  },
+} as const;
+
+// Exacta: /colecciones/[slug] tiene hero oscuro
+const isLightRoute = (pathname: string) =>
+  LIGHT_HEADER_ROUTES.some((route) => pathname === route);
 
 export const Header = () => {
   const pathname = usePathname();
@@ -26,6 +63,7 @@ export const Header = () => {
     LANGUAGES[0]
   );
   const mobileNavRef = useRef<HTMLElement>(null);
+  const theme = HEADER_THEMES[isLightRoute(pathname) ? "light" : "dark"];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -80,11 +118,11 @@ export const Header = () => {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 text-white transition-colors duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 ${theme.text} transition-colors duration-500 ${
         isMenuMounted
-          ? "bg-neutral-950"
+          ? theme.menuBg
           : isScrolled
-            ? "bg-neutral-950/50 backdrop-blur-md"
+            ? theme.scrolledBg
             : "bg-transparent"
       }`}
     >
@@ -98,13 +136,13 @@ export const Header = () => {
           className="flex flex-col items-center gap-1 transition-opacity duration-200 hover:opacity-80"
         >
           <Image
-            src="/assets/images/logo-white.png"
+            src={theme.logo.src}
             alt="López Couture"
-            width={LOGO_SIZE}
-            height={LOGO_SIZE}
+            width={theme.logo.width}
+            height={theme.logo.height}
             priority
             className={`h-auto transition-[width] duration-500 ${
-              isScrolled ? "w-13" : "w-20"
+              isScrolled ? theme.logoWidth.scrolled : theme.logoWidth.top
             }`}
           />
         </Link>
@@ -114,10 +152,10 @@ export const Header = () => {
             <Link
               key={link.href}
               href={link.href}
-              className={`relative text-xs font-medium uppercase tracking-[0.15em] transition-colors duration-200 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:bg-white after:transition-transform after:duration-500 after:content-[''] hover:text-white hover:after:scale-x-100 ${
+              className={`relative text-xs font-medium uppercase tracking-[0.15em] transition-colors duration-200 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left ${theme.underline} after:transition-transform after:duration-500 after:content-[''] ${theme.linkHover} hover:after:scale-x-100 ${
                 isActiveLink(pathname, link.href)
-                  ? "text-white after:scale-x-100"
-                  : "text-white/90 after:scale-x-0"
+                  ? `${theme.linkActive} after:scale-x-100`
+                  : `${theme.linkIdle} after:scale-x-0`
               }`}
             >
               {link.label}
@@ -130,7 +168,7 @@ export const Header = () => {
               onClick={() => setIsLangOpen((prev) => !prev)}
               aria-expanded={isLangOpen}
               aria-haspopup="listbox"
-              className="flex items-center gap-1 text-xs font-medium uppercase tracking-[0.15em] text-white/90 transition-colors duration-200 hover:text-white"
+              className={`flex items-center gap-1 text-xs font-medium uppercase tracking-[0.15em] ${theme.linkIdle} transition-colors duration-200 ${theme.linkHover}`}
             >
               {language}
               <ChevronIcon
@@ -143,7 +181,7 @@ export const Header = () => {
             {isLangOpen && (
               <ul
                 role="listbox"
-                className="absolute right-0 mt-3 min-w-20 rounded-md border border-white/10 bg-neutral-950 py-1 shadow-lg"
+                className={`absolute right-0 mt-3 min-w-20 rounded-md border py-1 shadow-lg ${theme.border} ${theme.dropdownBg}`}
               >
                 {LANGUAGES.map((lang) => (
                   <li key={lang}>
@@ -153,7 +191,7 @@ export const Header = () => {
                         setLanguage(lang);
                         setIsLangOpen(false);
                       }}
-                      className="block w-full px-3 py-1.5 text-left text-xs uppercase tracking-[0.15em] text-white/90 transition-colors duration-200 hover:text-white"
+                      className={`block w-full px-3 py-1.5 text-left text-xs uppercase tracking-[0.15em] ${theme.linkIdle} transition-colors duration-200 ${theme.linkHover}`}
                     >
                       {lang}
                     </button>
@@ -172,17 +210,17 @@ export const Header = () => {
           className="flex flex-col gap-1.5 lg:hidden"
         >
           <span
-            className={`h-px w-6 bg-white transition-transform duration-200 ${
+            className={`h-px w-6 ${theme.bar} transition-transform duration-200 ${
               isMenuOpen ? "translate-y-[7px] rotate-45" : ""
             }`}
           />
           <span
-            className={`h-px w-6 bg-white transition-opacity duration-200 ${
+            className={`h-px w-6 ${theme.bar} transition-opacity duration-200 ${
               isMenuOpen ? "opacity-0" : ""
             }`}
           />
           <span
-            className={`h-px w-6 bg-white transition-transform duration-200 ${
+            className={`h-px w-6 ${theme.bar} transition-transform duration-200 ${
               isMenuOpen ? "-translate-y-[7px] -rotate-45" : ""
             }`}
           />
@@ -192,17 +230,17 @@ export const Header = () => {
       {isMenuMounted && (
         <nav
           ref={mobileNavRef}
-          className="flex flex-col gap-6 border-t border-white/10 px-6 py-8 lg:hidden"
+          className={`flex flex-col gap-6 border-t px-6 py-8 lg:hidden ${theme.border}`}
         >
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={closeMobileMenu}
-              className={`w-fit text-sm font-medium uppercase tracking-[0.15em] transition-colors duration-200 hover:text-white ${
+              className={`w-fit text-sm font-medium uppercase tracking-[0.15em] transition-colors duration-200 ${theme.linkHover} ${
                 isActiveLink(pathname, link.href)
-                  ? "text-white underline underline-offset-4"
-                  : "text-white/90"
+                  ? `${theme.linkActive} underline underline-offset-4`
+                  : theme.linkIdle
               }`}
             >
               {link.label}
@@ -216,9 +254,7 @@ export const Header = () => {
                 type="button"
                 onClick={() => setLanguage(lang)}
                 className={`text-xs font-medium uppercase tracking-[0.15em] transition-colors duration-200 ${
-                  language === lang
-                    ? "text-white"
-                    : "text-white/60 hover:text-white"
+                  language === lang ? theme.linkActive : theme.linkMuted
                 }`}
               >
                 {lang}

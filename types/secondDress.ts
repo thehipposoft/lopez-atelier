@@ -24,7 +24,8 @@ export type WPSecondDressRaw = {
   acf: {
     foto_principal?: number | false | null;
     tag?: string;
-    year?: number;
+    // ACF devuelve "" cuando el campo está vacío
+    year?: number | string;
   };
 };
 

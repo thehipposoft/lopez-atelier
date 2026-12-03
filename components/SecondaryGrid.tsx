@@ -25,7 +25,7 @@ export const SecondaryGrid = ({
   ctaLabel,
   ctaHref,
 }: SecondaryGridProps) => (
-  <div className="grid grid-cols-1 items-start gap-x-4 gap-y-16 sm:grid-cols-2 md:grid-cols-3">
+  <div className="grid grid-cols-1 items-start gap-x-6 gap-y-16 sm:grid-cols-2 md:grid-cols-3">
     {items.map((item) => (
       <article key={item.id} className="flex flex-col border border-neutral-200 bg-white">
         {item.foto ? (

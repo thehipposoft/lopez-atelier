@@ -44,6 +44,13 @@ const getFotosByIds = async (
   );
 };
 
+// Normaliza el year de ACF ("" | "2026" | 2026) a number | null
+const parseYear = (value: number | string | undefined): number | null => {
+  const year = Number(value);
+
+  return value !== "" && Number.isInteger(year) ? year : null;
+};
+
 const mapWPSecondDress = (
   raw: WPSecondDressRaw,
   fotos: Map<number, SecondDressFoto>
@@ -55,7 +62,7 @@ const mapWPSecondDress = (
     slug: raw.slug,
     titulo: raw.title.rendered,
     tag: raw.acf.tag ?? "",
-    year: raw.acf.year ?? null,
+    year: parseYear(raw.acf.year),
     foto: typeof fotoId === "number" ? (fotos.get(fotoId) ?? null) : null,
   };
 };

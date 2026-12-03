@@ -10,14 +10,14 @@ const COLLECTION_LINK_HREF = "/colecciones/melanstalgia";
 export const Hero = () => (
   <section className="relative flex min-h-screen flex-col justify-end overflow-hidden bg-neutral-900 text-white">
     <Image
-      src="/assets/images/hero-portada.webp"
+      src="/assets/images/hero.webp"
       alt=""
       fill
       priority
       aria-hidden="true"
-      className="object-cover grayscale"
+      className=" object-contain scale-125"
     />
-    <div className="absolute inset-0 bg-black/40" />
+    <div className="absolute inset-0 bg-black/30" />
 
     <div className="relative flex flex-col gap-2 px-6 pb-10 sm:px-10 lg:px-14 lg:w-7xl mx-auto">
       <span className="text-xs font-medium uppercase tracking-[0.15em] text-white/90">
