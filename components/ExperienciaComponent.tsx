@@ -1,11 +1,44 @@
 import Image from "next/image";
+import { ExperienciaCta } from "@/components/ExperienciaCta";
 import { ExperienciaProceso } from "@/components/ExperienciaProceso";
 
-const GALLERY_PLACEHOLDER_COLORS = [
-  "bg-stone-300",
-  "bg-neutral-400",
-  "bg-neutral-800",
-  "bg-stone-200",
+type GalleryImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
+// Medidas reales de /assets/images/experiencia
+const PORTRAIT = { width: 584, height: 640 };
+const LANDSCAPE = { width: 584, height: 426 };
+
+// Dos columnas que suman la misma altura: vertical + horizontal / horizontal + vertical
+const GALLERY_COLUMNS: GalleryImage[][] = [
+  [
+    {
+      src: "/assets/images/experiencia/experencia-1.png",
+      alt: "Sala de espera del atelier con sillones y obras de arte",
+      ...PORTRAIT,
+    },
+    {
+      src: "/assets/images/experiencia/experencia-2.png",
+      alt: "Lámpara iluminando la escalera del atelier",
+      ...LANDSCAPE,
+    },
+  ],
+  [
+    {
+      src: "/assets/images/experiencia/experencia-3.png",
+      alt: "Escalera de mármol con baranda de hierro forjado",
+      ...LANDSCAPE,
+    },
+    {
+      src: "/assets/images/experiencia/experencia-4.png",
+      alt: "Vestidos y muestrario de telas en el atelier",
+      ...PORTRAIT,
+    },
+  ],
 ];
 
 type TextSection = {
@@ -75,7 +108,7 @@ export const ExperienciaComponent = () => (
           Alta costura nupcial
         </span>
 
-        <h1 className="max-w-3xl text-4xl uppercase tracking-[0.08em] sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-7xl text-4xl uppercase tracking-[18px] sm:text-5xl lg:text-5xl">
           Experiencia López Couture
         </h1>
 
@@ -106,9 +139,21 @@ export const ExperienciaComponent = () => (
         className="pointer-events-none absolute -right-16 top-1/4 w-[45%] max-w-none sm:w-[30%]"
       />
 
-      <div className="relative mx-auto grid max-w-4xl grid-cols-1 gap-6 sm:grid-cols-2">
-        {GALLERY_PLACEHOLDER_COLORS.map((color, index) => (
-          <div key={index} className={`aspect-4/5 w-full ${color}`} />
+      <div className="relative mx-auto grid max-w-5xl grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8">
+        {GALLERY_COLUMNS.map((column, columnIndex) => (
+          <div key={columnIndex} className="flex flex-col gap-6 sm:gap-8">
+            {column.map((image) => (
+              <Image
+                key={image.src}
+                src={image.src}
+                alt={image.alt}
+                width={image.width}
+                height={image.height}
+                sizes="(min-width: 640px) 50vw, 100vw"
+                className="h-auto w-full"
+              />
+            ))}
+          </div>
         ))}
       </div>
     </section>
@@ -212,6 +257,8 @@ export const ExperienciaComponent = () => (
         </div>
       </div>
     </section>
+
+    <ExperienciaCta />
   </>
 );
 

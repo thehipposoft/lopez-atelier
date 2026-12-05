@@ -98,7 +98,7 @@ export const AboutComponent = () => {
 
           <Link
             href="#"
-            className="reveal-cta w-fit text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+            className="reveal-cta w-fit text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 link-underline"
           >
             Ver más
           </Link>

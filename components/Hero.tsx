@@ -15,9 +15,9 @@ export const Hero = () => (
       fill
       priority
       aria-hidden="true"
-      className=" object-contain scale-125"
+      className="object-cover"
+      quality={90}
     />
-    <div className="absolute inset-0 bg-black/30" />
 
     <div className="relative flex flex-col gap-2 px-6 pb-10 sm:px-10 lg:px-14 lg:w-7xl mx-auto">
       <span className="text-xs font-medium uppercase tracking-[0.15em] text-white/90">
@@ -25,7 +25,7 @@ export const Hero = () => (
       </span>
       <Link
         href={COLLECTION_LINK_HREF}
-        className="w-fit text-xs font-medium uppercase tracking-[0.15em] text-white underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+        className="w-fit text-xs font-medium uppercase tracking-[0.15em] text-white link-underline"
       >
         {COLLECTION_LINK_LABEL}
       </Link>

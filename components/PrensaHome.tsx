@@ -22,7 +22,7 @@ export const PrensaHome = () => (
 
         <Link
           href={LINK_HREF}
-          className="pb-2 text-xs font-medium uppercase tracking-[0.2em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+          className="pb-2 text-xs font-medium uppercase tracking-[0.2em] text-neutral-900 link-underline"
         >
           {LINK_LABEL}
         </Link>

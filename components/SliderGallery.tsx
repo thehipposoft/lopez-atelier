@@ -62,7 +62,7 @@ const SlideCaption = ({ title, year, textLink, link }: SlideCaptionProps) => (
     <span className="text-sm text-neutral-400">{year}</span>
     <Link
       href={link}
-      className="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+      className="text-xs font-medium uppercase tracking-[0.1em] text-neutral-900 link-underline"
     >
       {textLink}
     </Link>

@@ -2,6 +2,8 @@ import { Hero } from "@/components/Hero";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { SecondDressHome } from "@/components/SecondDressHome";
 import { AboutComponent } from "@/components/AboutComponent";
+import { BrlBanner } from "@/components/BrlBanner";
+import { ContactForm } from "@/components/ContactForm";
 import { ExperienciaHome } from "@/components/ExperienciaHome";
 import { PrensaHome } from "@/components/PrensaHome";
 import { getColeccionesBySlugs } from "@/lib/coleccion";
@@ -22,7 +24,9 @@ export default async function Home() {
       <SecondDressHome secondDresses={secondDresses} />
       <ExperienciaHome />
       <AboutComponent />
+      <BrlBanner />
       <PrensaHome />
+      <ContactForm />
     </main>
   );
 }

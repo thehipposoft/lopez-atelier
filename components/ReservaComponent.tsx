@@ -19,7 +19,7 @@ export const ReservaComponent = () => (
           Reservar una cita
         </span>
 
-        <h1 className="max-w-3xl text-3xl uppercase tracking-[0.08em] sm:text-4xl lg:text-5xl">
+        <h1 className="max-w-5xl text-3xl uppercase tracking-[12px] leading-16 sm:text-4xl lg:text-5xl">
           Tu vestido comienza con una conversación
         </h1>
 

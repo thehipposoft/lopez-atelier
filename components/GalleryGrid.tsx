@@ -242,7 +242,7 @@ const ProgressSlider = ({ isLastActive }: { isLastActive: boolean }) => (
 );
 
 const LINK_CLASS_NAME =
-  "text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline decoration-transparent underline-offset-4 transition-[text-decoration-color] duration-300 hover:decoration-neutral-900";
+  "text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 link-underline";
 
 const GalleryLinks = ({ slug }: { slug: string }) => (
   <div className="flex items-center justify-between pt-6">

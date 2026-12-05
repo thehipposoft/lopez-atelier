@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const EYEBROW = "Diego López";
 const CATALOGO_LINK_LABEL = "Ver catálogo de géneros disponibles";
-const CATALOGO_LINK_HREF = "#";
+const CATALOGO_LINK_HREF = "/generos";
 
 type ConoceSection = {
   imageSide: "left" | "right";
@@ -172,7 +172,7 @@ export const ConoceComponent = () => {
 
         <Link
           href={CATALOGO_LINK_HREF}
-          className="ml-auto w-fit text-xs font-medium uppercase tracking-[0.15em] text-neutral-900 underline underline-offset-4 transition-opacity duration-200 hover:opacity-70"
+          className="link-underline ml-auto w-fit text-xs font-medium uppercase tracking-[0.15em] text-neutral-900"
         >
           {CATALOGO_LINK_LABEL}
         </Link>

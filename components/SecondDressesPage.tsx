@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/PageIntro";
 import { SecondaryGrid } from "@/components/SecondaryGrid";
 import type { SecondDress } from "@/types/secondDress";
 
@@ -21,22 +22,10 @@ type SecondDressesPageProps = {
 export const SecondDressesPage = ({ secondDresses }: SecondDressesPageProps) => (
   <main className="bg-white px-6 pb-24 pt-36 sm:px-10 sm:pt-44 lg:px-14 lg:pt-56">
     <div className="mx-auto flex max-w-6xl flex-col gap-14 sm:gap-20">
-      <header className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-x-6">
-        <div className="flex flex-col gap-4 md:px-3">
-          <h1 className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-900">
-            {TITLE}
-          </h1>
-          <span className="block h-px w-10 bg-neutral-200" />
-        </div>
-
-        <p className="font-garet text-sm leading-snug text-neutral-600 md:px-3 md:pt-2">
-          {PARAGRAPH_PRIMARY}
-        </p>
-
-        <p className="font-garet text-sm leading-snug text-neutral-600 md:px-3 md:pt-2">
-          {PARAGRAPH_SECONDARY}
-        </p>
-      </header>
+      <PageIntro
+        title={TITLE}
+        paragraphs={[PARAGRAPH_PRIMARY, PARAGRAPH_SECONDARY]}
+      />
 
       {secondDresses.length === 0 ? (
         <p className="text-center text-sm text-neutral-500">{EMPTY_MESSAGE}</p>

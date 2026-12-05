@@ -18,12 +18,15 @@ type SecondaryGridProps = {
   items: SecondaryGridItem[];
   ctaLabel: string;
   ctaHref: string;
+  // Clases de la imagen; por defecto respeta su proporción natural
+  imageClassName?: string;
 };
 
 export const SecondaryGrid = ({
   items,
   ctaLabel,
   ctaHref,
+  imageClassName = "h-auto",
 }: SecondaryGridProps) => (
   <div className="grid grid-cols-1 items-start gap-x-6 gap-y-16 sm:grid-cols-2 md:grid-cols-3">
     {items.map((item) => (
@@ -35,7 +38,7 @@ export const SecondaryGrid = ({
             width={item.foto.width}
             height={item.foto.height}
             sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="h-auto w-full bg-neutral-100"
+            className={`w-full bg-neutral-100 ${imageClassName}`}
           />
         ) : (
           <div className="aspect-4/5 w-full bg-neutral-100" />
